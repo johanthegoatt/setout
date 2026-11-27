@@ -6,7 +6,7 @@
   var S = window.Setout;
   var $ = function (id) { return document.getElementById(id); };
 
-  var ids = ["room-w", "room-l", "room-unit", "tile-w", "tile-h", "tile-t", "tile-unit", "gap", "pattern", "extra", "per-box", "grout-density", "tub-kg", "wet", "open-w", "open-h", "trim-edge", "trim-len", "movement-kind", "background"];
+  var ids = ["room-w", "room-l", "room-unit", "tile-w", "tile-h", "tile-t", "tile-unit", "gap", "pattern", "extra", "per-box", "grout-density", "tub-kg", "wet", "open-w", "open-h", "level-depth", "trim-edge", "trim-len", "movement-kind", "background"];
   var el = {};
   ids.forEach(function (id) { el[id] = $(id); });
   var out = $("out");
@@ -19,6 +19,7 @@
       gd: el["grout-density"].value.trim(), tk: el["tub-kg"].value.trim(),
       wet: el.wet.checked ? 1 : 0,
       ow: el["open-w"].value.trim(), oh: el["open-h"].value.trim(),
+      ld: el["level-depth"].value.trim(),
       te: el["trim-edge"].value.trim(), tl: el["trim-len"].value.trim(),
       mk: el["movement-kind"].value,
       bg: el.background.value
@@ -42,6 +43,7 @@
     if (s.wet != null) el.wet.checked = !!s.wet;
     if (s.ow != null) el["open-w"].value = s.ow;
     if (s.oh != null) el["open-h"].value = s.oh;
+    if (s.ld != null) el["level-depth"].value = s.ld;
     if (s.te != null) el["trim-edge"].value = s.te;
     if (s.tl != null) el["trim-len"].value = s.tl;
     if (s.mk) el["movement-kind"].value = s.mk;
@@ -103,6 +105,21 @@
           '</div>' +
           '<p class="msg">About ' + g.totalKg + ' kg of grout for the joints at ' + g.thickMm + ' mm deep' + tubLine +
           '. Based on a ' + g.density + ' kg/dm³ cement grout; check your product\'s own figure, and buy a little over.</p>' +
+        '</div>';
+    }
+
+    var levellingBlock = "";
+    if (r.levelling) {
+      var lv = r.levelling;
+      levellingBlock =
+        '<div class="result">' +
+          '<h3>Levelling compound</h3>' +
+          '<div class="grid">' +
+            '<div class="cell big"><span class="k">Compound to buy</span><span class="v">' + lv.bags + ' × ' + lv.bagKg + ' kg</span></div>' +
+            '<div class="cell"><span class="k">Total</span><span class="v">' + lv.totalKg + '<span class="u"> kg</span></span></div>' +
+            '<div class="cell"><span class="k">Average fill</span><span class="v">' + lv.depthMm + '<span class="u"> mm</span></span></div>' +
+          '</div>' +
+          '<p class="msg">A self-levelling compound poured first to flatten the floor, at about ' + lv.kgPerMm + ' kg/m² per mm of depth. A flat base matters most under large-format tiles, which bridge a dip and crack or lip. The coverage is a typical product figure; check yours.</p>' +
         '</div>';
     }
 
@@ -194,6 +211,7 @@
         '<p class="msg">Covers ' + r.areaM2 + ' m² at ' + r.wastePct + '% over the bare count, for breakages and cuts. Keep a few spare for repairs.' +
           (r.openingsAreaM2 > 0 ? ' Takes ' + r.openingsAreaM2 + ' m² off for the opening and adds ' + r.openingCutTiles + ' tiles back for the cuts around its edge.' : '') + '</p>' +
       '</div>' +
+      levellingBlock +
       groutBlock +
       adhesiveBlock +
       weightBlock +
@@ -217,6 +235,7 @@
       extraWastePct: parseFloat(s.extra || "0"), perBox: s.box,
       groutDensity: s.gd, tubKg: s.tk, wet: !!s.wet,
       openings: (s.ow && s.oh) ? [{ w: s.ow, h: s.oh, unit: s.ru }] : [],
+      levelDepthMm: s.ld === "" ? undefined : s.ld,
       trimEdgeM: s.te === "" ? undefined : s.te, trimLengthM: s.tl === "" ? undefined : s.tl,
       movementKind: s.mk,
       background: s.bg
