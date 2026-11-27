@@ -301,6 +301,32 @@
       };
     }
 
+    // Levelling compound. A floor has to be flat before it's tiled, and a
+    // large-format tile is unforgiving of a dip, so a self-levelling compound
+    // is poured first to fill the low spots. Coverage is about 1.6 kg per
+    // square metre for every millimetre of average depth (the standard product
+    // density), so the pour depth turns straight into bags. Only worked out
+    // when an average fill depth is given. kg/m2/mm and the bag size are
+    // editable for a specific product.
+    var levelling = null;
+    var depthMm = parseFloat(opts.levelDepthMm);
+    if (isFinite(depthMm) && depthMm > 0) {
+      var kgPerMm = parseFloat(opts.levelKgPerMm);
+      if (!(kgPerMm > 0)) kgPerMm = 1.6;
+      var levelBagKg = parseFloat(opts.levelBagKg);
+      if (!(levelBagKg > 0)) levelBagKg = 20;
+      var kgPerM2L = kgPerMm * depthMm;
+      var totalKgL = kgPerM2L * areaM2;
+      levelling = {
+        depthMm: round2(depthMm),
+        kgPerMm: round2(kgPerMm),
+        kgPerM2: round2(kgPerM2L),
+        totalKg: round2(totalKgL),
+        bagKg: levelBagKg,
+        bags: Math.ceil(totalKgL / levelBagKg - 1e-9)
+      };
+    }
+
     // Tile trim (edge trim). A tiled area that ends in mid-wall, wraps an
     // external corner or frames a window reveal needs a trim strip over the
     // exposed tile edge, both to finish it and to protect the glaze. Trim is
@@ -349,6 +375,7 @@
       ok: true,
       grout: grout,
       adhesive: adhesive,
+      levelling: levelling,
       trim: trim,
       weight: weight,
       areaM2: round2(areaM2),

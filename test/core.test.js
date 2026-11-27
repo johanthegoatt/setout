@@ -319,3 +319,33 @@ test("wall weight needs a tile thickness to work out", function () {
   var r = S.estimate({ room: { w: 2, l: 2, unit: "m" }, tile: { w: 300, h: 300, unit: "mm" }, gapMm: 3, background: "plasterboard" });
   assert.strictEqual(r.weight, null);
 });
+
+test("levelling compound comes from the average fill depth", function () {
+  var r = S.estimate({
+    room: { w: 3, l: 4, unit: "m" },
+    tile: { w: 300, h: 300, unit: "mm" },
+    gapMm: 3, levelDepthMm: 5
+  });
+  // 1.6 kg/m2 per mm x 5 mm = 8 kg/m2 over 12 m2 = 96 kg, over 20 kg bags = 5.
+  assert.strictEqual(r.levelling.kgPerM2, 8);
+  assert.strictEqual(r.levelling.totalKg, 96);
+  assert.strictEqual(r.levelling.bags, 5);
+});
+
+test("levelling is skipped when no fill depth is given", function () {
+  var r = S.estimate({
+    room: { w: 3, l: 4, unit: "m" },
+    tile: { w: 300, h: 300, unit: "mm" },
+    gapMm: 3
+  });
+  assert.strictEqual(r.levelling, null);
+});
+
+test("a deeper pour and a bigger bag change the bag count the right way", function () {
+  var base = { room: { w: 3, l: 4, unit: "m" }, tile: { w: 300, h: 300, unit: "mm" }, gapMm: 3 };
+  var deep = S.estimate(Object.assign({ levelDepthMm: 10 }, base));
+  var shallow = S.estimate(Object.assign({ levelDepthMm: 5 }, base));
+  assert.ok(deep.levelling.bags > shallow.levelling.bags, "a deeper pour needs more");
+  var bigBag = S.estimate(Object.assign({ levelDepthMm: 10, levelBagKg: 25 }, base));
+  assert.ok(bigBag.levelling.bags <= deep.levelling.bags, "a bigger bag needs no more bags");
+});
